@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+:root {
+  --shopee: #ee4d2d;
+  --bg: #f5f5f5;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #ebebeb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------- Trang ---------- */
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.page__main {
+  padding: 8px 16px 56px;
+}
+
+.page__title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 24px 0 4px;
+}
+
+.page__subtitle {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+/* ---------- Header ---------- */
+.shop-header {
+  background: var(--shopee);
+  color: #fff;
+}
+
+.shop-header .container {
+  padding-top: 8px;
+  padding-bottom: 14px;
+}
+
+.shop-header__top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.shop-header__link {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.shop-header__divider {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.shop-header__shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.shop-header__shop:hover {
+  text-decoration: underline;
+}
+
+.shop-header__main {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.shop-header__brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.shop-header__logo {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.shop-header__tagline {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 2px;
+}
+
+.shop-header__search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 260px;
+  max-width: 620px;
+  background: #fff;
+  border-radius: 4px;
+  padding: 3px;
+}
+
+.shop-header__search-input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #333;
+  background: transparent;
+}
+
+.shop-header__search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 34px;
+  border-radius: 3px;
+  background: var(--shopee);
+  color: #fff;
+}
+
+/* ---------- Doanh thu ---------- */
+.revenue-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 52px;
+  padding: 6px 12px;
+  background: #fafafa;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.field__label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field__value {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field--revenue {
+  min-width: 190px;
+}
+
+.revenue-bar__btn {
+  margin-left: auto;
+}
+
+/* ---------- Toolbar ---------- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toolbar__search {
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+}
+
+/* ---------- Modal ---------- */
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.modal-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.modal-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.modal-hint--ok {
+  color: #16a34a;
+}
+
+.modal-hint--warn {
+  color: #d97706;
+}
+
+.chi-tiet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.chi-tiet__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 2px;
+}
+
+.chi-tiet__value {
+  font-size: 14px;
+  color: #374151;
+  white-space: pre-wrap;
+}
