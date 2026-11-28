@@ -3,27 +3,41 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, App } from 'antd';
 import { apiFetch, buildQuery } from '@/lib/api/client';
+import { chuanHoaTimKiem } from '@/lib/text';
 import type { CuaHang, DanhMuc, SanPhamChiTiet, SanPhamRow, TopSanPham } from '@/types/models';
 import ShopHeader from './shop-header';
 import RevenueBar from './revenue-bar';
-import ProductToolbar, { type SortMode } from './product-toolbar';
-import ProductTable, { type SanPhamRowView } from './product-table';
+import ProductToolbar from './product-toolbar';
+import ProductTable from './product-table';
 import CreateModal from './create.modal';
 import UpdateModal from './update.modal';
 import DeleteModal from './delete.modal';
 
 const SHOP_MAC_DINH = 'SH0000001';
+/** Lấy đủ dữ liệu trong 1 lần rồi để antd phân trang ở client. */
 const SO_DONG_TOI_DA = 100;
 
 type TenModal = 'create' | 'update' | 'delete' | null;
 
 interface KetQuaSanPham {
+    /** Khoá của lần tải (shop + từ khoá + lần reload) để biết dữ liệu này có còn "mới" không. */
     key: string;
     rows: SanPhamRow[];
     error: string | null;
 }
 
+interface KetQuaTopDoanhThu {
+    key: string;
+    rows: TopSanPham[];
+}
 
+/** Bộ lọc top doanh thu đã được áp dụng (chỉ đổi khi bấm "Lọc"). */
+interface BoLocTop {
+    minDoanhThu: number;
+    topN: number;
+}
+
+/** Trì hoãn giá trị để gõ tìm kiếm không gọi API mỗi ký tự. */
 function useDebounce<T>(value: T, delay = 350): T {
     const [giaTriTre, setGiaTriTre] = useState(value);
 
@@ -49,10 +63,14 @@ export default function ShopPage() {
 
     const [tuKhoa, setTuKhoa] = useState('');
     const tuKhoaTre = useDebounce(tuKhoa);
-    const [sortMode, setSortMode] = useState<SortMode>('default');
+
+    // Bộ lọc top doanh thu: 2 ô nhập (chưa áp dụng) + bộ lọc đã áp dụng
+    const [minDoanhThu, setMinDoanhThu] = useState(0);
+    const [topN, setTopN] = useState(10);
+    const [boLoc, setBoLoc] = useState<BoLocTop | null>(null);
 
     const [ketQua, setKetQua] = useState<KetQuaSanPham | null>(null);
-    const [doanhThuTheoSanPham, setDoanhThuTheoSanPham] = useState<Record<string, number>>({});
+    const [ketQuaTop, setKetQuaTop] = useState<KetQuaTopDoanhThu | null>(null);
     const [reloadKey, setReloadKey] = useState(0);
 
     const [tenModal, setTenModal] = useState<TenModal>(null);
@@ -62,9 +80,14 @@ export default function ShopPage() {
 
     // Khoá của lần tải hiện tại; dữ liệu cũ hơn khoá này => đang tải
     const requestKey = `${shopId}|${tuKhoaTre}|${reloadKey}`;
+    const topKey = boLoc ? `${shopId}|${boLoc.minDoanhThu}|${boLoc.topN}|${reloadKey}` : null;
+
     const sanPhams = useMemo(() => ketQua?.rows ?? [], [ketQua]);
-    const loading = ketQua?.key !== requestKey;
     const error = ketQua?.key === requestKey ? ketQua.error : null;
+
+    const dangTaiSanPham = ketQua?.key !== requestKey;
+    const dangTaiTop = topKey !== null && ketQuaTop?.key !== topKey;
+    const loading = topKey !== null ? dangTaiTop : dangTaiSanPham;
 
     // Danh sách shop (dropdown trên header) + danh mục (select trong modal)
     useEffect(() => {
@@ -116,44 +139,49 @@ export default function ShopPage() {
         return () => controller.abort();
     }, [requestKey, shopId, tuKhoaTre]);
 
-    // Doanh thu từng sản phẩm khi chọn "Top doanh thu" — dùng sp_ThongKeTopSanPhamTheoShop
+    // Bảng top doanh thu: chỉ tải khi đã bấm "Lọc"
     useEffect(() => {
-        if (sortMode !== 'top') return;
+        if (!topKey || !boLoc) return;
 
         const controller = new AbortController();
 
         apiFetch<TopSanPham[]>(
-            `/api/thong-ke/top-san-pham${buildQuery({ shopId, topN: SO_DONG_TOI_DA })}`,
+            `/api/thong-ke/top-san-pham${buildQuery({
+                shopId,
+                minDoanhThu: boLoc.minDoanhThu,
+                topN: boLoc.topN,
+            })}`,
             { signal: controller.signal }
         )
             .then(({ data }) => {
                 if (controller.signal.aborted) return;
-                const bang: Record<string, number> = {};
-                data.forEach((dong) => {
-                    bang[dong.Ma_San_pham] = dong.Tong_doanh_thu;
-                });
-                setDoanhThuTheoSanPham(bang);
+                setKetQuaTop({ key: topKey, rows: data });
             })
             .catch((err: unknown) => {
                 if (controller.signal.aborted) return;
+                setKetQuaTop({ key: topKey, rows: [] });
                 messageRef.current.error(
-                    err instanceof Error ? err.message : 'Không tải được doanh thu sản phẩm.'
+                    err instanceof Error ? err.message : 'Không tải được top sản phẩm theo doanh thu.'
                 );
             });
 
         return () => controller.abort();
-    }, [shopId, sortMode, reloadKey]);
+    }, [topKey, shopId, boLoc]);
 
-    const rows = useMemo<SanPhamRowView[]>(() => {
-        if (sortMode !== 'top') return sanPhams.map((sanPham) => ({ ...sanPham, DoanhThu: null }));
+    // Tìm kiếm vẫn áp dụng trên bảng top (procedure không nhận từ khoá -> lọc ở client)
+    const topRows = useMemo(() => {
+        if (!ketQuaTop || ketQuaTop.key !== topKey) return [];
 
-        return sanPhams
-            .map((sanPham) => ({
-                ...sanPham,
-                DoanhThu: doanhThuTheoSanPham[sanPham.Ma_San_pham] ?? null,
-            }))
-            .sort((a, b) => (b.DoanhThu ?? -1) - (a.DoanhThu ?? -1));
-    }, [sanPhams, doanhThuTheoSanPham, sortMode]);
+        const tuKhoaChuanHoa = chuanHoaTimKiem(tuKhoaTre);
+        return ketQuaTop.rows
+            .filter(
+                (dong) =>
+                    !tuKhoaChuanHoa ||
+                    chuanHoaTimKiem(dong.Ten_san_pham).includes(tuKhoaChuanHoa) ||
+                    chuanHoaTimKiem(dong.Ma_San_pham).includes(tuKhoaChuanHoa)
+            )
+            .sort((a, b) => a.Thu_hang - b.Thu_hang);
+    }, [ketQuaTop, topKey, tuKhoaTre]);
 
     const taiLai = useCallback(() => setReloadKey((key) => key + 1), []);
 
@@ -161,9 +189,30 @@ export default function ShopPage() {
         setTenModal(null);
         setChiTiet(null);
         setKetQua(null);
-        setDoanhThuTheoSanPham({});
         setShopId(id);
     };
+
+    const apDungLoc = () => {
+        const soLuong = Math.trunc(topN);
+
+        if (!Number.isFinite(minDoanhThu) || minDoanhThu < 0) {
+            message.warning('Doanh thu tối thiểu phải lớn hơn hoặc bằng 0.');
+            return;
+        }
+        if (!Number.isInteger(soLuong) || soLuong < 1 || soLuong > 100) {
+            message.warning('Top N phải là số nguyên từ 1 đến 100.');
+            return;
+        }
+
+        // Bấm Lọc lại với cùng giá trị thì không gọi lại API
+        setBoLoc((cu) =>
+            cu && cu.minDoanhThu === minDoanhThu && cu.topN === soLuong
+                ? cu
+                : { minDoanhThu, topN: soLuong }
+        );
+    };
+
+    const boLocTop = () => setBoLoc(null);
 
     const moChiTiet = useCallback(
         async (row: SanPhamRow, modal: 'update' | 'delete') => {
@@ -202,17 +251,23 @@ export default function ShopPage() {
                 <ProductToolbar
                     tuKhoa={tuKhoa}
                     onTuKhoaChange={setTuKhoa}
-                    sortMode={sortMode}
-                    onSortModeChange={setSortMode}
+                    dangLocTop={topKey !== null}
+                    minDoanhThu={minDoanhThu}
+                    topN={topN}
+                    onMinDoanhThuChange={setMinDoanhThu}
+                    onTopNChange={setTopN}
+                    onLoc={apDungLoc}
+                    onBoLoc={boLocTop}
                     onCreate={() => setTenModal('create')}
                 />
 
                 {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
 
                 <ProductTable
-                    rows={rows}
+                    cheDo={topKey !== null ? 'top' : 'default'}
+                    rows={sanPhams}
+                    topRows={topRows}
                     loading={loading}
-                    hienDoanhThu={sortMode === 'top'}
                     onEdit={(row) => void moChiTiet(row, 'update')}
                     onDelete={(row) => void moChiTiet(row, 'delete')}
                 />

@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2';
 import { callProcedure, queryRows } from '@/lib/db';
+import { chuanHoaTimKiem } from '@/lib/text';
 import type {
     BienThe,
     CapNhatSanPhamInput,
@@ -15,17 +16,6 @@ export interface TimKiemSanPhamParams {
     trangThai?: string;
     page: number;
     pageSize: number;
-}
-
-/** Chuẩn hoá chuỗi để tìm không dấu: "Áo Thun" -> "ao thun". */
-function chuanHoaTimKiem(value: string): string {
-    return value
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/đ/g, 'd')
-        .replace(/Đ/g, 'D')
-        .toLowerCase()
-        .trim();
 }
 
 /** Toàn bộ sản phẩm của 1 shop (gọi sp_LayDanhSachSanPhamTheoShop). */

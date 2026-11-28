@@ -3,12 +3,9 @@
 import { Space, Table } from 'antd';
 import type { TableProps } from 'antd';
 import { dinhDangTien } from '@/lib/format';
-import type { SanPhamRow, TrangThaiSanPham } from '@/types/models';
+import type { SanPhamRow, TopSanPham, TrangThaiSanPham } from '@/types/models';
 
-/** Dòng hiển thị trên bảng: dữ liệu sản phẩm + doanh thu (chỉ có khi sắp xếp theo top doanh thu). */
-export type SanPhamRowView = SanPhamRow & { DoanhThu: number | null };
-
-export const MAU_TRANG_THAI: Record<TrangThaiSanPham, string> = {
+const MAU_TRANG_THAI: Record<TrangThaiSanPham, string> = {
     'Đang bán': '#16a34a',
     'Hết hàng': '#ea580c',
     'Đã ẩn': '#9ca3af',
@@ -18,15 +15,24 @@ export const MAU_TRANG_THAI: Record<TrangThaiSanPham, string> = {
 };
 
 interface ProductTableProps {
-    rows: SanPhamRowView[];
+    /** 'default' = danh sách sản phẩm; 'top' = bảng thống kê top doanh thu. */
+    cheDo: 'default' | 'top';
+    rows: SanPhamRow[];
+    topRows: TopSanPham[];
     loading: boolean;
-    hienDoanhThu: boolean;
     onEdit: (row: SanPhamRow) => void;
     onDelete: (row: SanPhamRow) => void;
 }
 
-export default function ProductTable({ rows, loading, hienDoanhThu, onEdit, onDelete }: ProductTableProps) {
-    const columns: NonNullable<TableProps<SanPhamRowView>['columns']> = [
+export default function ProductTable({
+    cheDo,
+    rows,
+    topRows,
+    loading,
+    onEdit,
+    onDelete,
+}: ProductTableProps) {
+    const cotSanPham: NonNullable<TableProps<SanPhamRow>['columns']> = [
         { title: 'ID', dataIndex: 'Ma_San_pham', key: 'Ma_San_pham', width: 120 },
         { title: 'Tên sản phẩm', dataIndex: 'Ten_san_pham', key: 'Ten_san_pham', width: 220 },
         { title: 'Danh mục', dataIndex: 'Ten_danh_muc', key: 'Ten_danh_muc', width: 150 },
@@ -40,25 +46,6 @@ export default function ProductTable({ rows, loading, hienDoanhThu, onEdit, onDe
                 <span style={{ color: '#ee4d2d', fontWeight: 600 }}>{dinhDangTien.format(gia)}</span>
             ),
         },
-    ];
-
-    if (hienDoanhThu) {
-        columns.push({
-            title: 'Doanh thu',
-            dataIndex: 'DoanhThu',
-            key: 'DoanhThu',
-            width: 150,
-            align: 'right',
-            render: (doanhThu: number | null) =>
-                doanhThu === null ? (
-                    <span style={{ color: '#9ca3af' }}>—</span>
-                ) : (
-                    <span style={{ fontWeight: 600 }}>{dinhDangTien.format(doanhThu)}</span>
-                ),
-        });
-    }
-
-    columns.push(
         {
             title: 'Số lượng',
             dataIndex: 'So_luong_ton_kho',
@@ -89,24 +76,69 @@ export default function ProductTable({ rows, loading, hienDoanhThu, onEdit, onDe
                     </a>
                 </Space>
             ),
-        }
-    );
+        },
+    ];
+
+    const cotTopDoanhThu: NonNullable<TableProps<TopSanPham>['columns']> = [
+        { title: 'ID', dataIndex: 'Ma_San_pham', key: 'Ma_San_pham', width: 120 },
+        { title: 'Tên sản phẩm', dataIndex: 'Ten_san_pham', key: 'Ten_san_pham', width: 240 },
+        {
+            title: 'Số đơn hàng',
+            dataIndex: 'So_don_hang',
+            key: 'So_don_hang',
+            width: 130,
+            align: 'right',
+        },
+        {
+            title: 'Số lượng bán',
+            dataIndex: 'Tong_so_luong_ban',
+            key: 'Tong_so_luong_ban',
+            width: 140,
+            align: 'right',
+        },
+        {
+            title: 'Đơn giá trung bình',
+            dataIndex: 'Don_gia_trung_binh',
+            key: 'Don_gia_trung_binh',
+            width: 170,
+            align: 'right',
+            render: (gia: number) => dinhDangTien.format(gia),
+        },
+        {
+            title: 'Tổng doanh thu',
+            dataIndex: 'Tong_doanh_thu',
+            key: 'Tong_doanh_thu',
+            width: 170,
+            align: 'right',
+            render: (doanhThu: number) => (
+                <span style={{ color: '#ee4d2d', fontWeight: 600 }}>{dinhDangTien.format(doanhThu)}</span>
+            ),
+        },
+    ];
 
     return (
         <div className="card">
-            <Table<SanPhamRowView>
-                rowKey="Ma_San_pham"
-                columns={columns}
-                dataSource={rows}
-                loading={loading}
-                locale={{ emptyText: 'Chưa có sản phẩm nào' }}
-                scroll={{ x: 900 }}
-                pagination={{
-                    placement: ['bottomCenter'],
-                    pageSize: 10,
-                    showSizeChanger: false,
-                }}
-            />
+            {cheDo === 'top' ? (
+                <Table<TopSanPham>
+                    rowKey="Ma_San_pham"
+                    columns={cotTopDoanhThu}
+                    dataSource={topRows}
+                    loading={loading}
+                    locale={{ emptyText: 'Không có sản phẩm nào đạt mức doanh thu này' }}
+                    scroll={{ x: 900 }}
+                    pagination={{ placement: ['bottomCenter'], pageSize: 10, showSizeChanger: false }}
+                />
+            ) : (
+                <Table<SanPhamRow>
+                    rowKey="Ma_San_pham"
+                    columns={cotSanPham}
+                    dataSource={rows}
+                    loading={loading}
+                    locale={{ emptyText: 'Chưa có sản phẩm nào' }}
+                    scroll={{ x: 900 }}
+                    pagination={{ placement: ['bottomCenter'], pageSize: 10, showSizeChanger: false }}
+                />
+            )}
         </div>
     );
 }
