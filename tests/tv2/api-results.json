@@ -1,0 +1,49 @@
+{
+  "checks": 11,
+  "results": [
+    {
+      "name": "Health MySQL",
+      "result": "PASS"
+    },
+    {
+      "name": "Doanh thu tháng 10 khớp TV4",
+      "result": "PASS"
+    },
+    {
+      "name": "Doanh thu một ngày",
+      "result": "PASS"
+    },
+    {
+      "name": "Ngày đảo ngược HTTP 400",
+      "result": "PASS"
+    },
+    {
+      "name": "Shop không tồn tại HTTP 404",
+      "result": "PASS"
+    },
+    {
+      "name": "Danh sách shop có 15 sản phẩm",
+      "result": "PASS"
+    },
+    {
+      "name": "Tìm theo mã sản phẩm",
+      "result": "PASS"
+    },
+    {
+      "name": "Top 5 theo doanh thu",
+      "result": "PASS"
+    },
+    {
+      "name": "Thêm sản phẩm kèm biến thể",
+      "result": "PASS"
+    },
+    {
+      "name": "Sửa qua SP nhóm",
+      "result": "PASS"
+    },
+    {
+      "name": "Xóa qua SP nhóm",
+      "result": "PASS"
+    }
+  ]
+}

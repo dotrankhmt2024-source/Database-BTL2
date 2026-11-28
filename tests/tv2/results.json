@@ -1,0 +1,302 @@
+{
+  "database": "tv2_test_v2_20261128",
+  "version": "9.3.0",
+  "checks": 24,
+  "results": [
+    {
+      "id": "TV2-01",
+      "detail": "Nạp schema, V2 và cài lại query.sql",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-02",
+      "detail": "Ba bảng TV2 có ít nhất 5 dòng",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-03",
+      "detail": "Không có cặp trạng thái vi phạm RB13",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-04",
+      "detail": "Tổng tiền hàng và thanh toán V2 nhất quán",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-05",
+      "detail": "Giao dịch V2 khớp tổng thanh toán",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-06-Thất bại",
+      "detail": "Chặn chuyển đơn có thanh toán Thất bại",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-06-Đã hủy",
+      "detail": "Chặn chuyển đơn có thanh toán Đã hủy",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-07",
+      "detail": "Chuyển đơn thanh toán thành công được phép",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-08",
+      "detail": "Chặn sửa thanh toán sau khi đơn đang giao",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-09",
+      "detail": "Chặn thêm giao dịch lỗi cho đơn đang giao",
+      "result": "PASS"
+    },
+    {
+      "id": "TV2-10",
+      "detail": "Chặn đổi mã đơn giao dịch lỗi sang đơn đang giao",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-SH0000001",
+      "detail": "Doanh thu tháng 10: 3600000.00",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-SH0000003",
+      "detail": "Doanh thu tháng 10: 3630000.00",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-SH0000005",
+      "detail": "Doanh thu tháng 10: 2970000.00",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-NGAY",
+      "detail": "Một ngày 18/10 = 1200000",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-RONG",
+      "detail": "Không phát sinh = 0",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-SUM",
+      "detail": "Đối chứng mọi shop bằng SUM",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-LOI",
+      "detail": "Từ chối đầu vào không hợp lệ",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-TRIM",
+      "detail": "Mã có khoảng trắng được chuẩn hóa nhất quán",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-BIENTHE",
+      "detail": "Hai biến thể cùng sản phẩm không nhân doanh thu",
+      "result": "PASS"
+    },
+    {
+      "id": "FN-GIACU",
+      "detail": "Đổi giá hiện tại không đổi doanh thu lịch sử",
+      "result": "PASS"
+    },
+    {
+      "id": "WEB-SP",
+      "detail": "SP danh sách trả 15 sản phẩm shop 1",
+      "result": "PASS"
+    },
+    {
+      "id": "WEB-TOP",
+      "detail": "SP top doanh thu trả 5 sản phẩm",
+      "result": "PASS"
+    },
+    {
+      "id": "TV4",
+      "detail": "Hàm voucher DH0000004 vẫn trả 2",
+      "result": "PASS"
+    }
+  ],
+  "ships": [
+    {
+      "Ma_Shipper": "TX0000001",
+      "Ten_Shipper": "Nguyễn Văn Tài",
+      "So_dien_thoai_Shipper": "0938111222",
+      "Giay_phep_lai_xe": "GPLX-001122",
+      "CCCD": "079201001234",
+      "Bien_so_xe": "59X1-123.45",
+      "Loai_phuong_tien": "Xe máy"
+    },
+    {
+      "Ma_Shipper": "TX0000002",
+      "Ten_Shipper": "Trần Quốc Huy",
+      "So_dien_thoai_Shipper": "0938222333",
+      "Giay_phep_lai_xe": "GPLX-002233",
+      "CCCD": "079201002345",
+      "Bien_so_xe": "59X2-234.56",
+      "Loai_phuong_tien": "Xe máy"
+    },
+    {
+      "Ma_Shipper": "TX0000003",
+      "Ten_Shipper": "Lê Minh Tuấn",
+      "So_dien_thoai_Shipper": "0938333444",
+      "Giay_phep_lai_xe": "GPLX-003344",
+      "CCCD": "079201003456",
+      "Bien_so_xe": "51C-345.67",
+      "Loai_phuong_tien": "Xe tải nhỏ"
+    },
+    {
+      "Ma_Shipper": "TX0000004",
+      "Ten_Shipper": "Phạm Thị Hồng",
+      "So_dien_thoai_Shipper": "0938444555",
+      "Giay_phep_lai_xe": "GPLX-004455",
+      "CCCD": "079201004567",
+      "Bien_so_xe": "59X3-456.78",
+      "Loai_phuong_tien": "Xe máy"
+    },
+    {
+      "Ma_Shipper": "TX0000005",
+      "Ten_Shipper": "Võ Văn Lực",
+      "So_dien_thoai_Shipper": "0938555666",
+      "Giay_phep_lai_xe": "GPLX-005566",
+      "CCCD": "079201005678",
+      "Bien_so_xe": "51D-567.89",
+      "Loai_phuong_tien": "Xe tải nhỏ"
+    }
+  ],
+  "orders": [
+    {
+      "Ma_Don_hang": "DH0000001",
+      "Ngay_dat_don": "2026-10-01 09:15:00",
+      "Phi_van_chuyen": "30000.00",
+      "Ma_Shipper": "TX0000001",
+      "Trang_thai_don": "Đã hoàn thành",
+      "ID_Khach_hang": "KH0000001",
+      "Tong_tien_hang": "6240000.00",
+      "Tong_thanh_toan": "6210000.00"
+    },
+    {
+      "Ma_Don_hang": "DH0000002",
+      "Ngay_dat_don": "2026-10-05 14:30:00",
+      "Phi_van_chuyen": "25000.00",
+      "Ma_Shipper": "TX0000002",
+      "Trang_thai_don": "Đã hoàn thành",
+      "ID_Khach_hang": "KH0000002",
+      "Tong_tien_hang": "5550000.00",
+      "Tong_thanh_toan": "5475000.00"
+    },
+    {
+      "Ma_Don_hang": "DH0000003",
+      "Ngay_dat_don": "2026-10-10 08:00:00",
+      "Phi_van_chuyen": "20000.00",
+      "Ma_Shipper": "TX0000003",
+      "Trang_thai_don": "Đang giao hàng",
+      "ID_Khach_hang": "KH0000003",
+      "Tong_tien_hang": "1420000.00",
+      "Tong_thanh_toan": "1090000.00"
+    },
+    {
+      "Ma_Don_hang": "DH0000004",
+      "Ngay_dat_don": "2026-10-12 19:45:00",
+      "Phi_van_chuyen": "0.00",
+      "Ma_Shipper": "TX0000004",
+      "Trang_thai_don": "Chờ xác nhận",
+      "ID_Khach_hang": "KH0000001",
+      "Tong_tien_hang": "1640000.00",
+      "Tong_thanh_toan": "1600000.00"
+    },
+    {
+      "Ma_Don_hang": "DH0000005",
+      "Ngay_dat_don": "2026-10-15 11:20:00",
+      "Phi_van_chuyen": "15000.00",
+      "Ma_Shipper": "TX0000005",
+      "Trang_thai_don": "Đã hủy",
+      "ID_Khach_hang": "KH0000004",
+      "Tong_tien_hang": "1160000.00",
+      "Tong_thanh_toan": "1160000.00"
+    },
+    {
+      "Ma_Don_hang": "DH0000006",
+      "Ngay_dat_don": "2026-10-18 16:10:00",
+      "Phi_van_chuyen": "30000.00",
+      "Ma_Shipper": "TX0000001",
+      "Trang_thai_don": "Giao hàng thành công",
+      "ID_Khach_hang": "KH0000005",
+      "Tong_tien_hang": "4070000.00",
+      "Tong_thanh_toan": "4070000.00"
+    }
+  ],
+  "payments": [
+    {
+      "Ma_Giao_dich": "GD0000001",
+      "Phuong_thuc_thanh_toan": "Ví điện tử MoMo",
+      "So_tien_giao_dich": "6210000.00",
+      "Ma_Don_hang": "DH0000001",
+      "Trang_thai_giao_dich": "Thành công"
+    },
+    {
+      "Ma_Giao_dich": "GD0000002",
+      "Phuong_thuc_thanh_toan": "Thẻ tín dụng",
+      "So_tien_giao_dich": "5475000.00",
+      "Ma_Don_hang": "DH0000002",
+      "Trang_thai_giao_dich": "Thành công"
+    },
+    {
+      "Ma_Giao_dich": "GD0000003",
+      "Phuong_thuc_thanh_toan": "COD",
+      "So_tien_giao_dich": "1090000.00",
+      "Ma_Don_hang": "DH0000003",
+      "Trang_thai_giao_dich": "Đang xử lý"
+    },
+    {
+      "Ma_Giao_dich": "GD0000004",
+      "Phuong_thuc_thanh_toan": "Thẻ ATM",
+      "So_tien_giao_dich": "1600000.00",
+      "Ma_Don_hang": "DH0000004",
+      "Trang_thai_giao_dich": "Thất bại"
+    },
+    {
+      "Ma_Giao_dich": "GD0000005",
+      "Phuong_thuc_thanh_toan": "Ví điện tử MoMo",
+      "So_tien_giao_dich": "1160000.00",
+      "Ma_Don_hang": "DH0000005",
+      "Trang_thai_giao_dich": "Đã hủy"
+    },
+    {
+      "Ma_Giao_dich": "GD0000006",
+      "Phuong_thuc_thanh_toan": "COD",
+      "So_tien_giao_dich": "4070000.00",
+      "Ma_Don_hang": "DH0000006",
+      "Trang_thai_giao_dich": "Thành công"
+    }
+  ],
+  "revenues": [
+    {
+      "ID_Cua_hang": "SH0000001",
+      "Doanh_thu": "3600000.00"
+    },
+    {
+      "ID_Cua_hang": "SH0000002",
+      "Doanh_thu": "2860000.00"
+    },
+    {
+      "ID_Cua_hang": "SH0000003",
+      "Doanh_thu": "3630000.00"
+    },
+    {
+      "ID_Cua_hang": "SH0000004",
+      "Doanh_thu": "2800000.00"
+    },
+    {
+      "ID_Cua_hang": "SH0000005",
+      "Doanh_thu": "2970000.00"
+    }
+  ]
+}

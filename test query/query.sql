@@ -194,19 +194,42 @@ CREATE TRIGGER trg_DonHang_KhongChoGiaoKhiThanhToanLoi
 BEFORE UPDATE ON Don_hang
 FOR EACH ROW
 BEGIN
-    -- Chi kiem tra khi don THUC SU chuyen sang 'Dang giao hang'
-    -- (dung <=> de so sanh an toan ca khi gia tri la NULL)
-    IF NEW.Trang_thai_don = 'Đang giao hàng'
-       AND NOT (OLD.Trang_thai_don <=> 'Đang giao hàng')
-       AND EXISTS (
-            SELECT 1
-            FROM Giao_dich_thanh_toan gd
-            WHERE gd.Ma_Don_hang = NEW.Ma_Don_hang
-              AND gd.Trang_thai_giao_dich IN ('Thất bại', 'Đã hủy')
-       )
-    THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Lỗi: Không thể chuyển đơn sang "Đang giao hàng" vì giao dịch thanh toán đã Thất bại hoặc Đã hủy.';
+    DECLARE v_Trang_thai VARCHAR(20) DEFAULT NULL;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_Trang_thai = NULL;
+    IF NEW.Trang_thai_don = 'Đang giao hàng' THEN
+        SELECT Trang_thai_giao_dich INTO v_Trang_thai
+        FROM Giao_dich_thanh_toan WHERE Ma_Don_hang = NEW.Ma_Don_hang FOR SHARE;
+        IF v_Trang_thai IN ('Thất bại', 'Đã hủy') THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Lỗi: Không thể giao hàng vì thanh toán đã Thất bại hoặc Đã hủy.';
+        END IF;
+    END IF;
+END //
+DELIMITER ;
+
+DELIMITER //
+DROP TRIGGER IF EXISTS trg_GiaoDich_KiemTra_Insert //
+CREATE TRIGGER trg_GiaoDich_KiemTra_Insert
+BEFORE INSERT ON Giao_dich_thanh_toan FOR EACH ROW
+BEGIN
+    DECLARE v_Trang_thai VARCHAR(20) DEFAULT NULL;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_Trang_thai = NULL;
+    SELECT Trang_thai_don INTO v_Trang_thai FROM Don_hang
+    WHERE Ma_Don_hang = NEW.Ma_Don_hang FOR UPDATE;
+    IF v_Trang_thai = 'Đang giao hàng' AND NEW.Trang_thai_giao_dich IN ('Thất bại','Đã hủy') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Không thể lưu thanh toán lỗi cho đơn đang giao hàng.';
+    END IF;
+END //
+DROP TRIGGER IF EXISTS trg_GiaoDich_KiemTra_Update //
+CREATE TRIGGER trg_GiaoDich_KiemTra_Update
+BEFORE UPDATE ON Giao_dich_thanh_toan FOR EACH ROW
+BEGIN
+    DECLARE v_Trang_thai VARCHAR(20) DEFAULT NULL;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_Trang_thai = NULL;
+    SELECT Trang_thai_don INTO v_Trang_thai FROM Don_hang
+    WHERE Ma_Don_hang = NEW.Ma_Don_hang FOR UPDATE;
+    IF v_Trang_thai = 'Đang giao hàng' AND NEW.Trang_thai_giao_dich IN ('Thất bại','Đã hủy') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Không thể lưu thanh toán lỗi cho đơn đang giao hàng.';
     END IF;
 END //
 DELIMITER ;
@@ -286,9 +309,9 @@ END //
 -- ============================================================
 -- Trigger tren Ap_dung: voucher thay doi -> Tong_thanh_toan doi
 -- ============================================================
-DROP TRIGGER IF EXISTS trg_ApDung_After_Insert;
-DROP TRIGGER IF EXISTS trg_ApDung_After_Update;
-DROP TRIGGER IF EXISTS trg_ApDung_After_Delete;
+DROP TRIGGER IF EXISTS trg_ApDung_After_Insert //
+DROP TRIGGER IF EXISTS trg_ApDung_After_Update //
+DROP TRIGGER IF EXISTS trg_ApDung_After_Delete //
 CREATE TRIGGER trg_ApDung_After_Insert
 AFTER INSERT ON Ap_dung
 FOR EACH ROW
@@ -495,7 +518,7 @@ DELIMITER ;
 DROP FUNCTION IF EXISTS FN_TinhDoanhThuCuaShop;
 DELIMITER $$
 CREATE FUNCTION FN_TinhDoanhThuCuaShop (
-    p_ID_Cua_hang CHAR(9),
+    p_ID_Cua_hang VARCHAR(255),
     p_Tu_ngay     DATE,
     p_Den_ngay    DATE
 )
@@ -515,7 +538,7 @@ BEGIN
         FROM Chua_san_pham c
         INNER JOIN San_pham s ON s.Ma_San_pham = c.Ma_San_pham
         INNER JOIN Don_hang d ON d.Ma_Don_hang = c.Ma_Don_hang
-        WHERE s.ID_Cua_hang = p_ID_Cua_hang
+        WHERE s.ID_Cua_hang = TRIM(p_ID_Cua_hang)
           AND d.Trang_thai_don IN ('Giao hàng thành công', 'Đã hoàn thành')
           AND d.Ngay_dat_don >= p_Tu_ngay
           AND d.Ngay_dat_don <  DATE_ADD(p_Den_ngay, INTERVAL 1 DAY);
@@ -524,11 +547,17 @@ BEGIN
     IF p_ID_Cua_hang IS NULL OR CHAR_LENGTH(TRIM(p_ID_Cua_hang)) = 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Mã cửa hàng không được để trống.';
     END IF;
+    IF CHAR_LENGTH(TRIM(p_ID_Cua_hang)) <> 9 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Mã cửa hàng phải có 9 ký tự.';
+    END IF;
     IF p_Tu_ngay IS NULL OR p_Den_ngay IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Ngày bắt đầu và ngày kết thúc không được để trống.';
     END IF;
     IF p_Tu_ngay > p_Den_ngay THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.';
+    END IF;
+    IF p_Tu_ngay < '1000-01-01' OR p_Den_ngay >= '9999-12-31' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Khoảng ngày vượt giới hạn hỗ trợ.';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM Cua_hang WHERE ID_Cua_hang = TRIM(p_ID_Cua_hang)) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Cửa hàng không tồn tại.';
