@@ -12,7 +12,7 @@ CREATE PROCEDURE sp_ThemSanPham (
     IN p_Trang_thai_san_pham VARCHAR(50),
     IN p_Ma_Danh_muc CHAR(9),
     IN p_ID_Cua_hang CHAR(9),
-    -- Thông tin biến thể đầu tiên để kiểm tra tồn kho và đảm bảo ràng buộc toàn phần
+    
     IN p_Ma_bien_the CHAR(9),
     IN p_Mau_sac VARCHAR(50),
     IN p_Kich_co VARCHAR(50),
@@ -562,4 +562,38 @@ BEGIN
     END IF;
     RETURN v_Tong;
 END$$
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_LayDanhSachSanPhamTheoShop;
+
+DELIMITER //
+CREATE PROCEDURE sp_LayDanhSachSanPhamTheoShop (
+    IN p_ID_Cua_hang CHAR(9)
+)
+BEGIN
+    -- Kiem tra tham so
+    IF p_ID_Cua_hang IS NULL OR CHAR_LENGTH(TRIM(p_ID_Cua_hang)) = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Mã cửa hàng không được để trống.';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM Cua_hang WHERE ID_Cua_hang = TRIM(p_ID_Cua_hang)) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Lỗi: Cửa hàng không tồn tại.';
+    END IF;
+
+    -- Danh sach san pham + tong ton kho (ton kho nam o tung bien the)
+    SELECT
+        sp.Ma_San_pham,
+        sp.Ten_san_pham,
+        dm.Ten_danh_muc,
+        sp.Gia_ban_hien_tai,
+        COALESCE(SUM(bt.So_luong_ton_kho), 0) AS So_luong_ton_kho,
+        sp.Trang_thai_san_pham
+    FROM San_pham sp
+    INNER JOIN Danh_muc dm         ON dm.Ma_Danh_muc = sp.Ma_Danh_muc
+    LEFT JOIN Bien_the_san_pham bt ON bt.Ma_San_pham = sp.Ma_San_pham
+    WHERE sp.ID_Cua_hang = TRIM(p_ID_Cua_hang)
+    GROUP BY sp.Ma_San_pham, sp.Ten_san_pham, dm.Ten_danh_muc,
+             sp.Gia_ban_hien_tai, sp.Trang_thai_san_pham
+    ORDER BY sp.Ten_san_pham;
+END //
 DELIMITER ;
