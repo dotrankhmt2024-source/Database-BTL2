@@ -1,11 +1,14 @@
 -- ============================================================
 -- new_data_mau.sql - Dữ liệu mẫu mới cho BTL2
 -- Giữ nguyên dữ liệu gốc của data_mau.sql (người dùng, shop, đơn,
--- thanh toán, voucher, đánh giá...), chỉ mở rộng:
+-- voucher, đánh giá...), chỉ mở rộng:
 --   - Mỗi shop có 15 sản phẩm.
---   - Gần như tất cả sản phẩm đều xuất hiện trong đơn hàng.
+--   - Tất cả sản phẩm đều xuất hiện trong đơn hàng.
 --   - Thêm danh mục DM0000007 "Gia dụng" cho shop SH0000004.
 --   - Cuối file tính lại Tong_tien_hang/Tong_thanh_toan.
+--   - Giao_dich_thanh_toan đã cập nhật khớp Tong_thanh_toan mới.
+--   - Luu đã chỉnh để voucher áp dụng đều được lưu trước ngày đặt,
+--     trong thời gian voucher hiệu lực.
 -- Chạy:
 --   source schema_full.sql
 --   source new_data_mau.sql
@@ -101,15 +104,15 @@ INSERT INTO Don_hang (Ma_Don_hang, Ngay_dat_don, Phi_van_chuyen, Ma_Shipper, Tra
 ('DH0000006', '2026-10-18 16:10:00', 30000.00, 'TX0000001', 'Giao hàng thành công', 'KH0000005');
 
 -- ------------------------------------------------------------
--- 9. Giao_dich_thanh_toan (giữ nguyên số tiền gốc)
+-- 9. Giao_dich_thanh_toan (đã cập nhật khớp Tong_thanh_toan mới)
 -- ------------------------------------------------------------
 INSERT INTO Giao_dich_thanh_toan (Ma_Giao_dich, Phuong_thuc_thanh_toan, So_tien_giao_dich, Ma_Don_hang, Trang_thai_giao_dich) VALUES
-('GD0000001', 'Ví điện tử MoMo', 1370000.00, 'DH0000001', 'Thành công'),
-('GD0000002', 'Thẻ tín dụng',     965000.00, 'DH0000002', 'Thành công'),
-('GD0000003', 'COD',              320000.00, 'DH0000003', 'Đang xử lý'),
-('GD0000004', 'Thẻ ATM',          510000.00, 'DH0000004', 'Thất bại'),
-('GD0000005', 'Ví điện tử MoMo',  350000.00, 'DH0000005', 'Đã hủy'),
-('GD0000006', 'COD',             1100000.00, 'DH0000006', 'Thành công');
+('GD0000001', 'Ví điện tử MoMo',  5570000.00, 'DH0000001', 'Thành công'),
+('GD0000002', 'Thẻ tín dụng',    10965000.00, 'DH0000002', 'Thành công'),
+('GD0000003', 'COD',              9460000.00, 'DH0000003', 'Đang xử lý'),
+('GD0000004', 'Thẻ ATM',           7150000.00, 'DH0000004', 'Thất bại'),
+('GD0000005', 'Ví điện tử MoMo',  5960000.00, 'DH0000005', 'Đã hủy'),
+('GD0000006', 'COD',              6690000.00, 'DH0000006', 'Thành công');
 
 -- ------------------------------------------------------------
 -- 10. Danh_muc (thêm DM7 Gia dụng cho SH4)
@@ -376,17 +379,19 @@ INSERT INTO Voucher (Ma_Voucher, So_luong_phat_hanh, So_ngay_hieu_luc, Gia_tri_g
 ('VC0000006',  500, 45,  40000.00, 12.00, '2026-10-12 00:00:00', '2026-11-26 23:59:59', 'Giảm theo %', 'Mã freeship 12%',     'Operator', NULL,        'OP0000003');
 
 -- ------------------------------------------------------------
--- 17. Luu
+-- 17. Luu (ngày lưu đã chỉnh để voucher áp dụng hợp lệ)
 -- ------------------------------------------------------------
 INSERT INTO Luu (Ma_Voucher, ID_Khach_hang, Ngay_luu_ma) VALUES
-('VC0000001', 'KH0000001', '2026-10-02 10:00:00'),
-('VC0000004', 'KH0000001', '2026-10-02 10:05:00'),
-('VC0000002', 'KH0000002', '2026-10-06 09:00:00'),
-('VC0000005', 'KH0000002', '2026-10-06 09:10:00'),
-('VC0000003', 'KH0000003', '2026-10-11 20:00:00'),
-('VC0000006', 'KH0000003', '2026-10-11 20:15:00'),
+('VC0000001', 'KH0000001', '2026-10-01 08:00:00'),
+('VC0000004', 'KH0000001', '2026-10-01 08:05:00'),
+('VC0000002', 'KH0000002', '2026-10-05 09:00:00'),
+('VC0000005', 'KH0000002', '2026-10-08 09:00:00'),
+('VC0000003', 'KH0000003', '2026-10-10 07:00:00'),
+('VC0000006', 'KH0000003', '2026-10-12 09:00:00'),
 ('VC0000004', 'KH0000004', '2026-10-13 08:30:00'),
-('VC0000001', 'KH0000005', '2026-10-19 15:00:00');
+('VC0000001', 'KH0000005', '2026-10-18 09:00:00'),
+('VC0000005', 'KH0000003', '2026-10-08 09:05:00'),
+('VC0000006', 'KH0000001', '2026-10-12 08:00:00');
 
 -- ------------------------------------------------------------
 -- 18. Ap_dung
