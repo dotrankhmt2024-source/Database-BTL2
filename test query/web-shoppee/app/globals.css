@@ -240,6 +240,15 @@ body {
   color: #d97706;
 }
 
+.form-section {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin: 4px 0 12px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
 .chi-tiet {
   display: flex;
   flex-direction: column;
