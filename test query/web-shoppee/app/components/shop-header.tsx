@@ -43,7 +43,7 @@ export default function ShopHeader({ shops, shopId, onChangeShop }: ShopHeaderPr
 
                 <div className="shop-header__main">
                     <div className="shop-header__brand">
-                        <span className="shop-header__logo">SHOPZONE</span>
+                        <span className="shop-header__logo">SHOPY</span>
                         <span className="shop-header__tagline">Mua sắm vui • Giá tốt mỗi ngày</span>
                     </div>
 
